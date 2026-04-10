@@ -10,12 +10,22 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/anoniket/taskflow/backend/internal/config"
+)
+
+// Setup once per test binary (package). Each Go test package is compiled into
+// its own binary, so this variable is package-scoped. Tests that use -p 1 run
+// each package serially so the test DB isn't concurrently migrated.
+var (
+	setupOnce sync.Once
+	setupPool *pgxpool.Pool
+	setupErr  error
 )
 
 // TestConfig returns a Config suitable for tests: fast bcrypt cost 4, a fixed
@@ -34,29 +44,53 @@ func TestConfig(t *testing.T) *config.Config {
 	}
 }
 
-// SetupTestDB connects to the test database (creating it if necessary),
-// applies all migrations, and returns a ready pool. The caller is responsible
-// for calling pool.Close().
+// SetupTestDB returns a shared *pgxpool.Pool for the current test binary.
+// The underlying connection, database creation, and migrations happen exactly
+// once per test binary via sync.Once; subsequent calls reuse the same pool.
+//
+// Callers should NOT call pool.Close() because the pool is shared across tests.
+// The pool is cleaned up automatically when the test binary exits.
+//
+// Run integration tests with `go test -p 1 ./...` so different packages don't
+// concurrently re-migrate the shared test database.
 func SetupTestDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	cfg := TestConfig(t)
-	ctx := context.Background()
 
-	if err := ensureTestDBExists(ctx, cfg.DatabaseURL); err != nil {
-		t.Fatalf("ensure test db exists: %v", err)
+	setupOnce.Do(func() {
+		ctx := context.Background()
+
+		if err := ensureTestDBExists(ctx, cfg.DatabaseURL); err != nil {
+			setupErr = errors.New("ensure test db exists: " + err.Error())
+			return
+		}
+
+		pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+		if err != nil {
+			setupErr = errors.New("connect to test db: " + err.Error())
+			return
+		}
+
+		migDir, findErr := findMigrationsDirNoFatal()
+		if findErr != nil {
+			pool.Close()
+			setupErr = findErr
+			return
+		}
+
+		if err := applyMigrations(ctx, pool, migDir); err != nil {
+			pool.Close()
+			setupErr = err
+			return
+		}
+
+		setupPool = pool
+	})
+
+	if setupErr != nil {
+		t.Fatalf("test DB setup: %v", setupErr)
 	}
-
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
-	if err != nil {
-		t.Fatalf("connect to test db: %v", err)
-	}
-
-	if err := applyMigrations(ctx, pool, findMigrationsDir(t)); err != nil {
-		pool.Close()
-		t.Fatalf("apply migrations: %v", err)
-	}
-
-	return pool
+	return setupPool
 }
 
 // TruncateAll empties the three main tables in dependency order, leaving
@@ -102,17 +136,16 @@ func ensureTestDBExists(ctx context.Context, dbURL string) error {
 	return nil
 }
 
-func findMigrationsDir(t *testing.T) string {
-	t.Helper()
+func findMigrationsDirNoFatal() (string, error) {
 	wd, err := os.Getwd()
 	if err != nil {
-		t.Fatalf("get working directory: %v", err)
+		return "", errors.New("get working directory: " + err.Error())
 	}
 	dir := wd
 	for i := 0; i < 6; i++ {
 		candidate := filepath.Join(dir, "migrations")
-		if info, err := os.Stat(candidate); err == nil && info.IsDir() {
-			return candidate
+		if info, statErr := os.Stat(candidate); statErr == nil && info.IsDir() {
+			return candidate, nil
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
@@ -120,8 +153,7 @@ func findMigrationsDir(t *testing.T) string {
 		}
 		dir = parent
 	}
-	t.Fatalf("could not find migrations/ directory starting from %s", wd)
-	return ""
+	return "", errors.New("could not find migrations/ directory starting from " + wd)
 }
 
 func applyMigrations(ctx context.Context, pool *pgxpool.Pool, migDir string) error {

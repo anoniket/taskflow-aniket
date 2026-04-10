@@ -112,7 +112,7 @@ func doRequest(t *testing.T, method, url, token string, body any) *http.Response
 
 func TestCreateAndUpdateTask(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -142,7 +142,7 @@ func TestCreateAndUpdateTask(t *testing.T) {
 
 func TestFilterTasksByStatus(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -166,7 +166,7 @@ func TestFilterTasksByStatus(t *testing.T) {
 
 func TestFilterTasksByAssignee(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -193,7 +193,7 @@ func TestFilterTasksByAssignee(t *testing.T) {
 
 func TestFilterTasksCombined(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -218,7 +218,7 @@ func TestFilterTasksCombined(t *testing.T) {
 
 func TestListTasksPagination(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -242,7 +242,7 @@ func TestListTasksPagination(t *testing.T) {
 
 func TestDeleteTaskByCreator(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -270,7 +270,7 @@ func TestDeleteTaskByCreator(t *testing.T) {
 
 func TestDeleteTaskByProjectOwner(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -296,7 +296,7 @@ func TestDeleteTaskByProjectOwner(t *testing.T) {
 
 func TestDeleteTaskUnauthorized(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -318,7 +318,7 @@ func TestDeleteTaskUnauthorized(t *testing.T) {
 
 func TestPatchTaskRequiresProjectVisibility(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)

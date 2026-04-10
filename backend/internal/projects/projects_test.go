@@ -93,7 +93,7 @@ func doRequest(t *testing.T, method, url, token string, body any) *http.Response
 
 func TestCreateAndListMyProjects(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -124,7 +124,7 @@ func TestCreateAndListMyProjects(t *testing.T) {
 
 func TestGetProjectWithTasks(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -153,7 +153,7 @@ func TestGetProjectWithTasks(t *testing.T) {
 
 func TestUpdateProjectOwnerOnly(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -181,7 +181,7 @@ func TestUpdateProjectOwnerOnly(t *testing.T) {
 
 func TestDeleteProjectOwnerOnlyCascades(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -213,7 +213,7 @@ func TestDeleteProjectOwnerOnlyCascades(t *testing.T) {
 
 func TestListProjectsPagination(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -249,7 +249,7 @@ func TestListProjectsPagination(t *testing.T) {
 
 func TestProjectStatsEndpoint(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -276,7 +276,7 @@ func TestProjectStatsEndpoint(t *testing.T) {
 
 func TestProjectNotFoundReturns404(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)
@@ -292,7 +292,7 @@ func TestProjectNotFoundReturns404(t *testing.T) {
 
 func TestProjectUnauthorizedUserCannotSee(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server := fullServer(t, pool)

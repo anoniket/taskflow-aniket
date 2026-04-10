@@ -87,7 +87,7 @@ func decodeJSON(t *testing.T, resp *http.Response, dst any) {
 
 func TestRegisterHappyPath(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -110,7 +110,7 @@ func TestRegisterHappyPath(t *testing.T) {
 
 func TestRegisterDuplicateEmail(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -137,7 +137,7 @@ func TestRegisterDuplicateEmail(t *testing.T) {
 
 func TestRegisterEmailNormalization(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -163,7 +163,7 @@ func TestRegisterEmailNormalization(t *testing.T) {
 
 func TestRegisterValidation(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -196,7 +196,7 @@ func TestRegisterValidation(t *testing.T) {
 
 func TestLoginHappyPath(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -226,7 +226,7 @@ func TestLoginHappyPath(t *testing.T) {
 
 func TestLoginWrongPassword(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -249,7 +249,7 @@ func TestLoginWrongPassword(t *testing.T) {
 
 func TestLoginNonexistentUser(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -268,7 +268,7 @@ func TestLoginNonexistentUser(t *testing.T) {
 
 func TestAuthMiddlewareMissingToken(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -280,7 +280,7 @@ func TestAuthMiddlewareMissingToken(t *testing.T) {
 
 func TestAuthMiddlewareMalformedToken(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
@@ -311,7 +311,7 @@ func TestAuthMiddlewareMalformedToken(t *testing.T) {
 
 func TestAuthMiddlewareExpiredToken(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, cfg := newAuthServer(t, pool)
@@ -335,7 +335,7 @@ func TestAuthMiddlewareExpiredToken(t *testing.T) {
 
 func TestAuthMiddlewareValidTokenReachesHandler(t *testing.T) {
 	pool := testutil.SetupTestDB(t)
-	defer pool.Close()
+	
 	testutil.TruncateAll(t, pool)
 
 	server, _ := newAuthServer(t, pool)
