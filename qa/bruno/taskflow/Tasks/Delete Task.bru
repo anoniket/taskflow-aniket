@@ -1,0 +1,15 @@
+meta {
+  name: Delete Task
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/tasks/55555555-5555-5555-5555-555555555555
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

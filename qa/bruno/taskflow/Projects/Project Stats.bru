@@ -1,0 +1,15 @@
+meta {
+  name: Project Stats
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/projects/22222222-2222-2222-2222-222222222222/stats
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

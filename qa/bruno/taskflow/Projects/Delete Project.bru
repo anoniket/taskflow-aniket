@@ -1,0 +1,15 @@
+meta {
+  name: Delete Project
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/projects/22222222-2222-2222-2222-222222222222
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

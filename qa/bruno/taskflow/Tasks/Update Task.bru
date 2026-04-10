@@ -1,0 +1,25 @@
+meta {
+  name: Update Task
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/tasks/33333333-3333-3333-3333-333333333333
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "Wire up Bruno collection (updated)",
+    "status": "in_progress",
+    "priority": "high",
+    "assignee_id": "11111111-1111-1111-1111-111111111111",
+    "due_date": "2026-05-01"
+  }
+}
