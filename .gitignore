@@ -1,0 +1,42 @@
+# secrets
+.env
+.env.local
+.env.*.local
+
+# dependencies
+node_modules/
+frontend/node_modules/
+
+# build artifacts
+dist/
+build/
+frontend/dist/
+backend/tmp/
+backend/bin/
+*.out
+
+# test artifacts
+coverage/
+*.test
+qa/e2e/test-results/
+qa/e2e/playwright-report/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local config (not committed to take-home repo)
+.claude/
+CLAUDE.md
+
+# Internal planning and prep docs (not part of assignment deliverable)
+INTERVIEW_PREP.md
+docs/
+
+# Docker volume data
+postgres-data/
