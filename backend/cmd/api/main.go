@@ -1,8 +1,13 @@
+// TaskFlow API entry point.
+//
+// main.go is deliberately small: load config, open the DB pool, build the
+// router, start the HTTP server, wait for SIGTERM, gracefully shut down.
+// All real logic lives in internal/ packages so main.go stays tiny and
+// changes rarely.
 package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -11,9 +16,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
-	"github.com/go-chi/cors"
+	"github.com/anoniket/taskflow/backend/internal/config"
+	"github.com/anoniket/taskflow/backend/internal/db"
+	"github.com/anoniket/taskflow/backend/internal/server"
 )
 
 func main() {
@@ -22,36 +27,34 @@ func main() {
 	}))
 	slog.SetDefault(logger)
 
-	r := chi.NewRouter()
-
-	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
-	r.Use(middleware.Recoverer)
-	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   []string{"*"},
-		AllowedMethods:   []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type"},
-		AllowCredentials: false,
-		MaxAge:           300,
-	}))
-
-	r.Get("/health", healthHandler)
-
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
+	cfg, err := config.Load()
+	if err != nil {
+		slog.Error("config load failed", "error", err)
+		os.Exit(1)
 	}
 
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	pool, err := db.NewPool(ctx, cfg)
+	if err != nil {
+		slog.Error("db pool failed", "error", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	handler := server.NewRouter(cfg, pool)
+
 	server := &http.Server{
-		Addr:         ":" + port,
-		Handler:      r,
+		Addr:         ":" + cfg.Port,
+		Handler:      handler,
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,
 	}
 
 	go func() {
-		slog.Info("server starting", "port", port)
+		slog.Info("server starting", "port", cfg.Port)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("server failed", "error", err)
 			os.Exit(1)
@@ -64,19 +67,13 @@ func main() {
 
 	slog.Info("shutdown requested")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer shutdownCancel()
 
-	if err := server.Shutdown(ctx); err != nil {
+	if err := server.Shutdown(shutdownCtx); err != nil {
 		slog.Error("shutdown failed", "error", err)
 		os.Exit(1)
 	}
 
 	slog.Info("shutdown complete")
-}
-
-func healthHandler(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
