@@ -9,7 +9,6 @@ import (
 	"context"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const countMyProjects = `-- name: CountMyProjects :one
@@ -19,7 +18,7 @@ LEFT JOIN tasks t ON t.project_id = p.id AND t.assignee_id = $1
 WHERE p.owner_id = $1 OR t.id IS NOT NULL
 `
 
-func (q *Queries) CountMyProjects(ctx context.Context, assigneeID pgtype.UUID) (int64, error) {
+func (q *Queries) CountMyProjects(ctx context.Context, assigneeID *uuid.UUID) (int64, error) {
 	row := q.db.QueryRow(ctx, countMyProjects, assigneeID)
 	var total int64
 	err := row.Scan(&total)
@@ -73,9 +72,9 @@ ORDER BY count DESC
 `
 
 type GetProjectAssigneeCountsRow struct {
-	AssigneeID   pgtype.UUID `json:"assignee_id"`
-	AssigneeName *string     `json:"assignee_name"`
-	Count        int64       `json:"count"`
+	AssigneeID   *uuid.UUID `json:"assignee_id"`
+	AssigneeName *string    `json:"assignee_name"`
+	Count        int64      `json:"count"`
 }
 
 func (q *Queries) GetProjectAssigneeCounts(ctx context.Context, projectID uuid.UUID) ([]GetProjectAssigneeCountsRow, error) {
@@ -159,8 +158,8 @@ SELECT EXISTS(
 `
 
 type HasProjectVisibilityParams struct {
-	ID         uuid.UUID   `json:"id"`
-	AssigneeID pgtype.UUID `json:"assignee_id"`
+	ID         uuid.UUID  `json:"id"`
+	AssigneeID *uuid.UUID `json:"assignee_id"`
 }
 
 // True if the user owns the project OR has at least one assigned task in it.
@@ -199,9 +198,9 @@ LIMIT $2 OFFSET $3
 `
 
 type ListMyProjectsParams struct {
-	AssigneeID pgtype.UUID `json:"assignee_id"`
-	Limit      int32       `json:"limit"`
-	Offset     int32       `json:"offset"`
+	AssigneeID *uuid.UUID `json:"assignee_id"`
+	Limit      int32      `json:"limit"`
+	Offset     int32      `json:"offset"`
 }
 
 // Projects the current user owns OR has at least one assigned task in.

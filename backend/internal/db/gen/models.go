@@ -7,9 +7,9 @@ package gen
 import (
 	"database/sql/driver"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type TaskPriority string
@@ -99,31 +99,31 @@ func (ns NullTaskStatus) Value() (driver.Value, error) {
 }
 
 type Project struct {
-	ID          uuid.UUID          `json:"id"`
-	Name        string             `json:"name"`
-	Description *string            `json:"description"`
-	OwnerID     uuid.UUID          `json:"owner_id"`
-	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	ID          uuid.UUID `json:"id"`
+	Name        string    `json:"name"`
+	Description *string   `json:"description"`
+	OwnerID     uuid.UUID `json:"owner_id"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 type Task struct {
-	ID          uuid.UUID          `json:"id"`
-	Title       string             `json:"title"`
-	Description *string            `json:"description"`
-	Status      TaskStatus         `json:"status"`
-	Priority    TaskPriority       `json:"priority"`
-	ProjectID   uuid.UUID          `json:"project_id"`
-	AssigneeID  pgtype.UUID        `json:"assignee_id"`
-	CreatorID   uuid.UUID          `json:"creator_id"`
-	DueDate     pgtype.Date        `json:"due_date"`
-	CreatedAt   pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	ID          uuid.UUID    `json:"id"`
+	Title       string       `json:"title"`
+	Description *string      `json:"description"`
+	Status      TaskStatus   `json:"status"`
+	Priority    TaskPriority `json:"priority"`
+	ProjectID   uuid.UUID    `json:"project_id"`
+	AssigneeID  *uuid.UUID   `json:"assignee_id"`
+	CreatorID   uuid.UUID    `json:"creator_id"`
+	DueDate     *time.Time   `json:"due_date"`
+	CreatedAt   time.Time    `json:"created_at"`
+	UpdatedAt   time.Time    `json:"updated_at"`
 }
 
 type User struct {
-	ID           uuid.UUID          `json:"id"`
-	Name         string             `json:"name"`
-	Email        string             `json:"email"`
-	PasswordHash string             `json:"password_hash"`
-	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	ID           uuid.UUID `json:"id"`
+	Name         string    `json:"name"`
+	Email        string    `json:"email"`
+	PasswordHash string    `json:"password_hash"`
+	CreatedAt    time.Time `json:"created_at"`
 }

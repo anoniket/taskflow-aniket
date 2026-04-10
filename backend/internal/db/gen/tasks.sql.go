@@ -7,9 +7,9 @@ package gen
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const countTasksByProject = `-- name: CountTasksByProject :one
@@ -22,7 +22,7 @@ WHERE project_id = $1
 type CountTasksByProjectParams struct {
 	ProjectID  uuid.UUID      `json:"project_id"`
 	Status     NullTaskStatus `json:"status"`
-	AssigneeID pgtype.UUID    `json:"assignee_id"`
+	AssigneeID *uuid.UUID     `json:"assignee_id"`
 }
 
 func (q *Queries) CountTasksByProject(ctx context.Context, arg CountTasksByProjectParams) (int64, error) {
@@ -47,9 +47,9 @@ type CreateTaskParams struct {
 	Status      TaskStatus   `json:"status"`
 	Priority    TaskPriority `json:"priority"`
 	ProjectID   uuid.UUID    `json:"project_id"`
-	AssigneeID  pgtype.UUID  `json:"assignee_id"`
+	AssigneeID  *uuid.UUID   `json:"assignee_id"`
 	CreatorID   uuid.UUID    `json:"creator_id"`
-	DueDate     pgtype.Date  `json:"due_date"`
+	DueDate     *time.Time   `json:"due_date"`
 }
 
 func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error) {
@@ -161,7 +161,7 @@ LIMIT $5 OFFSET $4
 type ListTasksByProjectParams struct {
 	ProjectID  uuid.UUID      `json:"project_id"`
 	Status     NullTaskStatus `json:"status"`
-	AssigneeID pgtype.UUID    `json:"assignee_id"`
+	AssigneeID *uuid.UUID     `json:"assignee_id"`
 	Off        int32          `json:"off"`
 	Lim        int32          `json:"lim"`
 }
@@ -222,8 +222,8 @@ type UpdateTaskParams struct {
 	Description *string          `json:"description"`
 	Status      NullTaskStatus   `json:"status"`
 	Priority    NullTaskPriority `json:"priority"`
-	AssigneeID  pgtype.UUID      `json:"assignee_id"`
-	DueDate     pgtype.Date      `json:"due_date"`
+	AssigneeID  *uuid.UUID       `json:"assignee_id"`
+	DueDate     *time.Time       `json:"due_date"`
 	ID          uuid.UUID        `json:"id"`
 }
 
