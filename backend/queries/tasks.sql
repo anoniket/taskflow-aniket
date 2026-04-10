@@ -28,14 +28,24 @@ WHERE project_id = sqlc.arg('project_id')
 SELECT * FROM tasks WHERE project_id = $1 ORDER BY created_at DESC;
 
 -- name: UpdateTask :one
+-- Partial update. Nullable fields use CASE WHEN with an explicit 'clear_*'
+-- boolean so the caller can distinguish 'leave unchanged' from 'set to NULL'.
+-- JSON's NULL and 'field absent' collapse to the same value in Go's default
+-- decoder, so boolean flags are the simplest way to express the three states.
 UPDATE tasks
 SET
     title       = COALESCE(sqlc.narg('title')::text, title),
     description = COALESCE(sqlc.narg('description')::text, description),
     status      = COALESCE(sqlc.narg('status')::task_status, status),
     priority    = COALESCE(sqlc.narg('priority')::task_priority, priority),
-    assignee_id = COALESCE(sqlc.narg('assignee_id')::uuid, assignee_id),
-    due_date    = COALESCE(sqlc.narg('due_date')::date, due_date)
+    assignee_id = CASE
+        WHEN sqlc.arg('clear_assignee')::boolean THEN NULL
+        ELSE COALESCE(sqlc.narg('assignee_id')::uuid, assignee_id)
+    END,
+    due_date    = CASE
+        WHEN sqlc.arg('clear_due_date')::boolean THEN NULL
+        ELSE COALESCE(sqlc.narg('due_date')::date, due_date)
+    END
 WHERE id = sqlc.arg('id')
 RETURNING *;
 

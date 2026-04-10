@@ -91,6 +91,10 @@ export interface UpdateTaskRequest {
   priority?: TaskPriority;
   assignee_id?: string | null;
   due_date?: string | null;
+  /** Set true to explicitly clear the assignee (null-out the column). */
+  unassign?: boolean;
+  /** Set true to explicitly clear the due date (null-out the column). */
+  clear_due_date?: boolean;
 }
 
 // ---- Pagination ----

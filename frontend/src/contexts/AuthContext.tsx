@@ -33,8 +33,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(() => getUser());
 
   // Listen for 401 events emitted by the API client and log out on them.
+  // Defensive: also clear localStorage in case the event is ever dispatched
+  // from a code path that doesn't call clearAuth() first.
   useEffect(() => {
     const handleUnauthorized = () => {
+      clearAuth();
       setTokenState(null);
       setUserState(null);
     };

@@ -40,6 +40,12 @@ type UpdateTaskRequest struct {
 	Priority    *string    `json:"priority"`
 	AssigneeID  *string    `json:"assignee_id"`
 	DueDate     *time.Time `json:"due_date"`
+
+	// Explicit "clear to NULL" flags. Set to true to unassign the task or
+	// clear its due date. Necessary because JSON's null and missing field
+	// collapse in Go's default decoder, so we can't tell the difference.
+	Unassign     bool `json:"unassign"`
+	ClearDueDate bool `json:"clear_due_date"`
 }
 
 // ---- Response DTOs ----
@@ -210,12 +216,14 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	task, err := h.svc.Update(r.Context(), taskID, userID, UpdateInput{
-		Title:       req.Title,
-		Description: req.Description,
-		Status:      status,
-		Priority:    priority,
-		AssigneeID:  assigneeID,
-		DueDate:     req.DueDate,
+		Title:         req.Title,
+		Description:   req.Description,
+		Status:        status,
+		Priority:      priority,
+		AssigneeID:    assigneeID,
+		ClearAssignee: req.Unassign,
+		DueDate:       req.DueDate,
+		ClearDueDate:  req.ClearDueDate,
 	})
 	if err != nil {
 		handleServiceError(w, err)

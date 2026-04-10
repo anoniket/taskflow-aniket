@@ -139,6 +139,14 @@ type UpdateInput struct {
 	Priority    *gen.TaskPriority
 	AssigneeID  *uuid.UUID
 	DueDate     *time.Time
+
+	// Clear flags let the caller explicitly set nullable fields to NULL.
+	// Needed because Go's default JSON decoder collapses 'field absent' and
+	// 'field: null' into the same nil pointer, so we can't distinguish them
+	// from the request body alone. The frontend sets these to true when the
+	// user picks "Unassigned" or clears a due date in the task dialog.
+	ClearAssignee bool
+	ClearDueDate  bool
 }
 
 func (s *Service) Update(
@@ -169,13 +177,15 @@ func (s *Service) Update(
 	}
 
 	updated, err := s.queries.UpdateTask(ctx, gen.UpdateTaskParams{
-		ID:          taskID,
-		Title:       in.Title,
-		Description: in.Description,
-		Status:      status,
-		Priority:    priority,
-		AssigneeID:  in.AssigneeID,
-		DueDate:     in.DueDate,
+		ID:            taskID,
+		Title:         in.Title,
+		Description:   in.Description,
+		Status:        status,
+		Priority:      priority,
+		ClearAssignee: in.ClearAssignee,
+		AssigneeID:    in.AssigneeID,
+		ClearDueDate:  in.ClearDueDate,
+		DueDate:       in.DueDate,
 	})
 	if err != nil {
 		return nil, err

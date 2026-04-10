@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { useCreateTask, useUpdateTask } from '@/hooks/useTasks';
 import { ApiError, type Task, type TaskPriority, type TaskStatus, type User } from '@/types/api';
 
@@ -83,13 +84,19 @@ export function TaskDialog({ open, onOpenChange, projectId, users, task }: TaskD
   const isPending = createTask.isPending || updateTask.isPending;
 
   const onSubmit = (values: FormValues) => {
+    const isUnassigned = values.assignee_id === UNASSIGNED;
     const payload = {
       title: values.title,
       description: values.description || null,
       status: values.status as TaskStatus,
       priority: values.priority as TaskPriority,
-      assignee_id: values.assignee_id === UNASSIGNED ? null : values.assignee_id,
+      assignee_id: isUnassigned ? null : values.assignee_id,
+      // On edit only, explicitly tell the backend to clear nullable fields.
+      // Without these flags the COALESCE path in UpdateTask treats NULL as
+      // "keep existing," so picking "Unassigned" would silently no-op.
+      unassign: isEdit && isUnassigned ? true : undefined,
       due_date: values.due_date || null,
+      clear_due_date: isEdit && !values.due_date ? true : undefined,
     };
 
     const handlers = {
@@ -148,7 +155,11 @@ export function TaskDialog({ open, onOpenChange, projectId, users, task }: TaskD
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Input placeholder="Optional" {...field} />
+                    <Textarea
+                      placeholder="Optional — what does this task entail?"
+                      rows={3}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

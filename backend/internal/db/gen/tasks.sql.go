@@ -211,29 +211,43 @@ SET
     description = COALESCE($2::text, description),
     status      = COALESCE($3::task_status, status),
     priority    = COALESCE($4::task_priority, priority),
-    assignee_id = COALESCE($5::uuid, assignee_id),
-    due_date    = COALESCE($6::date, due_date)
-WHERE id = $7
+    assignee_id = CASE
+        WHEN $5::boolean THEN NULL
+        ELSE COALESCE($6::uuid, assignee_id)
+    END,
+    due_date    = CASE
+        WHEN $7::boolean THEN NULL
+        ELSE COALESCE($8::date, due_date)
+    END
+WHERE id = $9
 RETURNING id, title, description, status, priority, project_id, assignee_id, creator_id, due_date, created_at, updated_at
 `
 
 type UpdateTaskParams struct {
-	Title       *string          `json:"title"`
-	Description *string          `json:"description"`
-	Status      NullTaskStatus   `json:"status"`
-	Priority    NullTaskPriority `json:"priority"`
-	AssigneeID  *uuid.UUID       `json:"assignee_id"`
-	DueDate     *time.Time       `json:"due_date"`
-	ID          uuid.UUID        `json:"id"`
+	Title         *string          `json:"title"`
+	Description   *string          `json:"description"`
+	Status        NullTaskStatus   `json:"status"`
+	Priority      NullTaskPriority `json:"priority"`
+	ClearAssignee bool             `json:"clear_assignee"`
+	AssigneeID    *uuid.UUID       `json:"assignee_id"`
+	ClearDueDate  bool             `json:"clear_due_date"`
+	DueDate       *time.Time       `json:"due_date"`
+	ID            uuid.UUID        `json:"id"`
 }
 
+// Partial update. Nullable fields use CASE WHEN with an explicit 'clear_*'
+// boolean so the caller can distinguish 'leave unchanged' from 'set to NULL'.
+// JSON's NULL and 'field absent' collapse to the same value in Go's default
+// decoder, so boolean flags are the simplest way to express the three states.
 func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, error) {
 	row := q.db.QueryRow(ctx, updateTask,
 		arg.Title,
 		arg.Description,
 		arg.Status,
 		arg.Priority,
+		arg.ClearAssignee,
 		arg.AssigneeID,
+		arg.ClearDueDate,
 		arg.DueDate,
 		arg.ID,
 	)
