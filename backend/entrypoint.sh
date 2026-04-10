@@ -1,14 +1,29 @@
 #!/bin/sh
 # TaskFlow API entrypoint.
 #
-# Phase 2: minimal — just exec the API binary.
-# Phase 3 will extend this to wait for Postgres, run golang-migrate,
-# and apply the idempotent seed script before starting the API.
+# Runs on every container start in this exact order:
 #
-# `exec` is important: it replaces this shell process with the Go
-# binary so that SIGTERM from Docker reaches the Go process directly
-# and graceful shutdown works correctly.
+#   1. Wait for Postgres to accept connections
+#   2. Apply all pending golang-migrate migrations (idempotent)
+#   3. Run the idempotent seed script (safe via ON CONFLICT DO NOTHING)
+#   4. exec the Go API binary so SIGTERM from Docker reaches it directly
+#
+# This satisfies the assignment's "docker compose up with zero manual steps"
+# requirement: one command, fully seeded database, live API.
 
 set -e
 
+echo "[entrypoint] waiting for database..."
+until pg_isready -d "$DATABASE_URL" > /dev/null 2>&1; do
+  sleep 1
+done
+echo "[entrypoint] database is ready"
+
+echo "[entrypoint] applying migrations..."
+/usr/local/bin/migrate -path /migrations -database "$DATABASE_URL" up
+
+echo "[entrypoint] running idempotent seed..."
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /seed/seed.sql
+
+echo "[entrypoint] starting API..."
 exec /app/api
