@@ -1,54 +1,43 @@
-import { useEffect, useState } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
-type Status = 'checking' | 'ok' | 'error';
-
-// Phase 2 placeholder pings /health directly. Phase 4 will route all API
-// calls through a proper api.ts wrapper that uses VITE_API_URL.
-const HEALTH_URL = 'http://localhost:8080/health';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Toaster } from '@/components/ui/sonner';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { queryClient } from '@/lib/query-client';
+import { LoginPage } from '@/pages/LoginPage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { ProjectDetailPage } from '@/pages/ProjectDetailPage';
+import { ProjectsPage } from '@/pages/ProjectsPage';
+import { RegisterPage } from '@/pages/RegisterPage';
 
 function App() {
-  const [status, setStatus] = useState<Status>('checking');
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(HEALTH_URL)
-      .then((res) => res.json())
-      .then((data: { status?: string }) => {
-        if (cancelled) return;
-        setStatus(data.status === 'ok' ? 'ok' : 'error');
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const statusClass =
-    status === 'ok'
-      ? 'text-green-600 dark:text-green-400'
-      : status === 'error'
-        ? 'text-red-600 dark:text-red-400'
-        : 'text-gray-500 dark:text-gray-400';
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950">
-      <div className="space-y-4 px-6 text-center">
-        <h1 className="text-5xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
-          TaskFlow
-        </h1>
-        <p className="text-sm uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-          Phase 2 — Foundation scaffold
-        </p>
-        <div className="pt-4">
-          <span className="text-sm text-neutral-600 dark:text-neutral-400">
-            API status:{' '}
-          </span>
-          <span className={`font-mono text-sm ${statusClass}`}>{status}</span>
-        </div>
-      </div>
-    </div>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+
+              <Route element={<ProtectedRoute />}>
+                <Route element={<AppLayout />}>
+                  <Route path="/" element={<Navigate to="/projects" replace />} />
+                  <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/projects/:id" element={<ProjectDetailPage />} />
+                </Route>
+              </Route>
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+            <Toaster richColors closeButton />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 
