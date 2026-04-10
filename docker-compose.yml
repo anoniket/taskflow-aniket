@@ -52,7 +52,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget -q --spider http://localhost:${PORT}/health || exit 1",
+          "wget -qO /dev/null http://localhost:${PORT}/health || exit 1",
         ]
       interval: 5s
       timeout: 5s
